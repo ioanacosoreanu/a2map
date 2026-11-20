@@ -15,12 +15,12 @@ public record ReadFileStmt(IExp exp, String varName) implements IStmt {
         var symTable = state.getSymTable();
         var fileTable = state.getFileTable();
 
-        //  verificam daca variabila in care vrem sa salvam (varName) exista deja in memorie
+
         if (!symTable.isDefined(varName)) {
             throw new MyException("readFile: variable " + varName + " is not defined");
         }
 
-        //  verificam daca variabila e de tip int
+
         var valType = symTable.lookup(varName).getType();
         if (!valType.equals(new IntType())) {
             throw new MyException("readFile: variable " + varName + " is not of type int");

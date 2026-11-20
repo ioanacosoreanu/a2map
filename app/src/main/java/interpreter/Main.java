@@ -32,7 +32,7 @@ public class Main {
                                                         new CompStmt(new ReadFileStmt(new VarExp("varf"), "varc"),
                                                                 new CompStmt(new PrintStmt(new VarExp("varc")),
                                                                         new CloseRFileStmt(new VarExp("varf"))))))))));
-                // int a; int b; bool c; a=1; b=2; c=(a!=b); print(c)
+        // int a; int b; bool c; a=1; b=2; c=(a!=b); print(c)
         IStmt ex5 = new CompStmt(
                 new VarDeclStmt("a", new IntType()),
                 new CompStmt(
@@ -52,7 +52,25 @@ public class Main {
                         )
                 )
         );
+        IStmt ex6 = new CompStmt(
+                new VarDeclStmt("a", new IntType()),
+                new CompStmt(
+                        new VarDeclStmt("b", new IntType()),
+                        new CompStmt(
+                                new AssignStmt("a", new ValueExp(new IntValue(5))),
+                                new CompStmt(
+                                        new AssignStmt("b", new ValueExp(new IntValue(7))),
+                                        new CompStmt(
+                                                new AssignStmt("b", new RelationalExp(Relop.LT, new VarExp("a"), new VarExp("b"))),
+                                                new PrintStmt(new VarExp("b")
+                                                )
 
+
+                                        )
+                                )
+                        )
+                )
+        );
 
 
         Scanner scanner = new Scanner(System.in);
@@ -62,6 +80,7 @@ public class Main {
         System.out.println("3. Exemplul 3");
         System.out.println("4. Exemplul 4 (Fisiere - test.in)");
         System.out.println("5. Exemplul 5");
+        System.out.println("6. Exemplul 6");
 
         String choice = scanner.nextLine();
         Controller ctrl = null;
@@ -86,16 +105,22 @@ public class Main {
             PrgState prg = PrgState.of(ex5);
             IRepository repo = new Repository(prg, "log5.txt");
             ctrl = new Controller(repo, true);
-        } else {
-            System.out.println("Optiune invalida!");
-            return;
-        }
+        } else if (choice.equals("6")) {
+            PrgState prg = PrgState.of(ex6);
+            IRepository repo = new Repository(prg, "log6.txt");
+            ctrl = new Controller(repo, true);
 
-        try {
-            ctrl.allStep();
-        } catch (MyException e) {
-            System.out.println(e.getMessage());
+            {
+                System.out.println("Optiune invalida!");
+                return;
+            }
+        }
+            try {
+                ctrl.allStep();
+            } catch (MyException e) {
+                System.out.println(e.getMessage());
+            }
         }
     }
-}
+
 
