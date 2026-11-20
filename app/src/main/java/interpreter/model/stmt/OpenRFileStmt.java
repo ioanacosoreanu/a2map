@@ -35,7 +35,7 @@ public record OpenRFileStmt(IExp exp) implements IStmt {
             throw new MyException("openRFile: cannot open " + fileName + ": " + e.getMessage());
         }
 
-        return null; // instructiunile returneaza null cand nu creeaza thread-uri noi
+        return null; //null cand nu creeaza thread-uri noi
     }
 
     @Override

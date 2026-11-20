@@ -23,6 +23,7 @@ class StmtTest {
         assertThrows(StatementException.class, () -> assign.execute(state));
     }
 
+
     //int a; a=true; print(a);
     @Test
     void testspecial() {
