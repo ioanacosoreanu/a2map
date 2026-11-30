@@ -108,11 +108,9 @@ public class Main {
             PrgState prg = PrgState.of(ex6);
             IRepository repo = new Repository(prg, "log6.txt");
             ctrl = new Controller(repo, true);
-
-            {
-                System.out.println("Optiune invalida!");
-                return;
-            }
+        } else {
+            System.out.println("Optiune invalida!");
+            return;
         }
             try {
                 ctrl.allStep();
