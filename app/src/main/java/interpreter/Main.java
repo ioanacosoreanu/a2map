@@ -84,7 +84,6 @@ public class Main {
 
         String choice = scanner.nextLine();
         Controller ctrl = null;
-
         if (choice.equals("1")) {
             PrgState prg = PrgState.of(Examples.EX1);
             IRepository repo = new Repository(prg, "log1.txt");
