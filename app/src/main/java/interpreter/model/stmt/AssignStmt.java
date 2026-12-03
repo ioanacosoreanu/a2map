@@ -5,19 +5,25 @@ import interpreter.exceptions.StatementException;
 import interpreter.model.PrgState;
 import interpreter.model.adt.IDictionary;
 import interpreter.model.exp.IExp;
+import interpreter.model.type.IType;
 import interpreter.model.value.IValue;
 
 public record AssignStmt(String id, IExp exp) implements IStmt {
     @Override
     public PrgState execute(PrgState state) throws MyException {
         IDictionary<String, IValue> symTable = state.getSymTable();
+
         if (!symTable.isDefined(id)) {
-            throw new StatementException("variable " + id + " was not declared");
+            throw new StatementException("The used variable " + id + " was not declared before");
         }
 
-        IValue val = exp.eval(symTable);
-        if (!val.getType().equals(symTable.lookup(id).getType())) {
-            throw new StatementException("declared type of variable " + id + " and type of the assigned expression do not match");
+
+        IValue val = exp.eval(symTable, state.getHeap());
+        IType typId = symTable.lookup(id).getType();
+
+        if (!val.getType().equals(typId)) {
+            throw new StatementException("Declared type of variable " + id +
+                    " and type of the assigned expression do not match");
         }
 
         symTable.update(id, val);
@@ -26,6 +32,6 @@ public record AssignStmt(String id, IExp exp) implements IStmt {
 
     @Override
     public String toString() {
-        return id + " = " + exp.toString();
+        return id + " = " + exp;
     }
 }

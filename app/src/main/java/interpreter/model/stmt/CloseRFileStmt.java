@@ -14,7 +14,7 @@ public record CloseRFileStmt(IExp exp) implements IStmt {
         var fileTable = state.getFileTable();
 
         //  evaluam expresia ca sa aflam numele fisierului
-        var val = exp.eval(symTable);
+        var val = exp.eval(symTable, state.getHeap());
         if (!(val instanceof StringValue fileName)) {
             throw new MyException("closeRFile: " + exp + " is not a string");
         }

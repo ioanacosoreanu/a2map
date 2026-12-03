@@ -27,7 +27,7 @@ public record ReadFileStmt(IExp exp, String varName) implements IStmt {
         }
 
 
-        var val = exp.eval(symTable);
+        var val = exp.eval(symTable, state.getHeap());
         if (!(val instanceof StringValue fileName)) {
             throw new MyException("readFile: " + exp + " is not a string");
         }

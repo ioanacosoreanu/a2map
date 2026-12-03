@@ -12,7 +12,7 @@ public record OpenRFileStmt(IExp exp) implements IStmt {
     @Override
     public PrgState execute(PrgState state) throws MyException {
 
-        var val = exp.eval(state.getSymTable());
+        var val = exp.eval(state.getSymTable(), state.getHeap());
 
 
         if (!(val instanceof StringValue fileName)) {

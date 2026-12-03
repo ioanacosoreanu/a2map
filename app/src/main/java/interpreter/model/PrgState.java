@@ -4,6 +4,7 @@ import interpreter.model.adt.*;
 import interpreter.model.stmt.IStmt;
 import interpreter.model.value.IValue;
 import interpreter.model.value.StringValue;
+
 import java.io.BufferedReader;
 
 public class PrgState {
@@ -11,27 +12,47 @@ public class PrgState {
     private final IDictionary<String, IValue> symTable;
     private final IList<IValue> out;
     private final IDictionary<StringValue, BufferedReader> fileTable;
-    private final IStmt originalProgram; //memoram starea initiala a programului
+    private final IHeap heap; // Nou în A4: a 5-a structură
+    private final IStmt originalProgram;
 
-    //constructor
-    public PrgState(IStack<IStmt> exeStack, IDictionary<String, IValue> symTable,
-                    IList<IValue> out, IDictionary<StringValue, BufferedReader> fileTable,
-                    IStmt program) {
+
+    public PrgState(IStack<IStmt> exeStack,
+                    IDictionary<String, IValue> symTable,
+                    IList<IValue> out,
+                    IDictionary<StringValue, BufferedReader> fileTable,
+                    IHeap heap,
+                    IStmt originalProgram) {
         this.exeStack = exeStack;
         this.symTable = symTable;
         this.out = out;
         this.fileTable = fileTable;
-        this.originalProgram = program;
+        this.heap = heap;
+        this.originalProgram = originalProgram;
 
-        //punem tot porgramul pe stiva ca sa fie gata de rulare
-        if (program != null) {
-            this.exeStack.push(program);
+        if (originalProgram != null) {
+            this.exeStack.push(originalProgram);
         }
     }
-    //metoda construieste prgstate
+
+
+    public PrgState(IStack<IStmt> exeStack,
+                    IDictionary<String, IValue> symTable,
+                    IList<IValue> out,
+                    IDictionary<StringValue, BufferedReader> fileTable,
+                    IStmt originalProgram) {
+        this(exeStack, symTable, out, fileTable, new MyHeap(), originalProgram);
+    }
+
+    // crearea rapidă a stării inițiale
     public static PrgState of(IStmt program) {
-        return new PrgState(new MyStack<>(), new MyDictionary<>(), new MyList<>(),
-                new MyDictionary<>(), program);
+        return new PrgState(
+                new MyStack<>(),
+                new MyDictionary<>(),
+                new MyList<>(),
+                new MyDictionary<>(),
+                new MyHeap(),
+                program
+        );
     }
 
     public IStack<IStmt> getExeStack() {
@@ -50,15 +71,20 @@ public class PrgState {
         return fileTable;
     }
 
+    public IHeap getHeap() {
+        return heap;
+    }
+
     public IStmt getOriginalProgram() {
         return originalProgram;
     }
 
     @Override
     public String toString() {
-        return "ExeStack:\n" + exeStack.toString() + "\n" +
-                "SymTable:\n" + symTable.toString() + "\n" +
-                "Out:\n" + out.toString() + "\n" +
-                "FileTable:\n" + fileTable.toString() + "\n";
+        return "ExeStack: " + exeStack + "\n" +
+                "SymTable: " + symTable + "\n" +
+                "Out: " + out + "\n" +
+                "FileTable: " + fileTable + "\n" +
+                "Heap: " + heap + "\n";
     }
 }

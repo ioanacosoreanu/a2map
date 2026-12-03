@@ -1,6 +1,7 @@
 package interpreter.model.exp;
 
-import interpreter.exceptions.MyException; // asigura-te ca importul se potriveste cu pachetul tau
+import interpreter.model.adt.IHeap;
+import interpreter.exceptions.MyException;
 import interpreter.model.adt.IDictionary;
 import interpreter.model.value.BoolValue;
 import interpreter.model.value.IntValue;
@@ -8,10 +9,10 @@ import interpreter.model.value.IValue;
 
 public record RelationalExp(Relop op, IExp left, IExp right) implements IExp {
     @Override
-    public IValue eval(IDictionary<String, IValue> symTable) throws MyException {
+    public IValue eval(IDictionary<String, IValue> symTable, IHeap heap) throws MyException {
         // Evaluam ambele parti
-        IValue val1 = left.eval(symTable);
-        IValue val2 = right.eval(symTable);
+        IValue val1 = left.eval(symTable, heap);
+        IValue val2 = right.eval(symTable, heap);
 
 
         if (!(val1 instanceof IntValue(int n1))) {

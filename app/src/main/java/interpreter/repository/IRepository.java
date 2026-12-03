@@ -5,5 +5,7 @@ import interpreter.model.PrgState;
 
 public interface IRepository {
     PrgState getCrtPrg();
-    void logPrgStateExec(PrgState state) throws MyException;
+    void addPrg(PrgState prg);
+    void logPrgStateExec() throws MyException;
+    void logPrgStateExec(PrgState prgState) throws MyException;
 }
