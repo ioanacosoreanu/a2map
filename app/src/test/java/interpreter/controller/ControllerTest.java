@@ -1,4 +1,5 @@
 package interpreter.controller;
+
 import interpreter.exceptions.MyException;
 import interpreter.exceptions.StatementException;
 import interpreter.model.PrgState;
@@ -8,8 +9,10 @@ import interpreter.model.stmt.*;
 import interpreter.model.type.*;
 import interpreter.model.value.*;
 import interpreter.repository.Repository;
+import interpreter.view.Examples;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
@@ -22,7 +25,7 @@ class ControllerTest {
     Path tempDir;
 
     private PrgState run(IStmt program, Path logPath) throws MyException {
-        PrgState state = new PrgState(new MyStack<>(), new MyDictionary<>(), new MyList<>(), new MyDictionary<>(), program);
+        PrgState state = PrgState.of(program);
         Controller ctrl = new Controller(new Repository(state, logPath.toString()), false);
         ctrl.allStep();
         return state;
@@ -31,11 +34,8 @@ class ControllerTest {
     @Test
     void example1PrintsTwoAndWritesLog() throws Exception {
         Path logFile = tempDir.resolve("log1.txt");
-        IStmt ex1 = new CompStmt(new VarDeclStmt("v", new IntType()),
-                new CompStmt(new AssignStmt("v", new ValueExp(new IntValue(2))),
-                        new PrintStmt(new VarExp("v"))));
+        PrgState state = run(Examples.EX1, logFile);
 
-        PrgState state = run(ex1, logFile);
         assertTrue(state.getExeStack().isEmpty());
         assertEquals(new IntValue(2), state.getOut().get(0));
         assertTrue(Files.exists(logFile) && Files.size(logFile) > 0);
@@ -43,39 +43,19 @@ class ControllerTest {
 
     @Test
     void example2PrintsEighteen() throws Exception {
-        Path logFile = tempDir.resolve("log2.txt");
-        IStmt ex2 = new CompStmt(new VarDeclStmt("a", new IntType()),
-                new CompStmt(new VarDeclStmt("b", new IntType()),
-                        new CompStmt(new AssignStmt("a", new ArithExp(ArithOp.ADD, new ValueExp(new IntValue(2)),
-                                new ArithExp(ArithOp.MUL, new ValueExp(new IntValue(3)), new ValueExp(new IntValue(5))))),
-                                new CompStmt(new AssignStmt("b", new ArithExp(ArithOp.ADD, new VarExp("a"), new ValueExp(new IntValue(1)))),
-                                        new PrintStmt(new VarExp("b"))))));
-
-        PrgState state = run(ex2, logFile);
-        assertTrue(state.getExeStack().isEmpty());
+        PrgState state = run(Examples.EX2, tempDir.resolve("log2.txt"));
         assertEquals(new IntValue(18), state.getOut().get(0));
     }
 
     @Test
     void example3PrintsTwo() throws Exception {
-        Path logFile = tempDir.resolve("log3.txt");
-        IStmt ex3 = new CompStmt(new VarDeclStmt("a", new BoolType()),
-                new CompStmt(new VarDeclStmt("v", new IntType()),
-                        new CompStmt(new AssignStmt("a", new ValueExp(new BoolValue(true))),
-                                new CompStmt(new IfStmt(new VarExp("a"),
-                                        new AssignStmt("v", new ValueExp(new IntValue(2))),
-                                        new AssignStmt("v", new ValueExp(new IntValue(3)))),
-                                        new PrintStmt(new VarExp("v"))))));
-
-        PrgState state = run(ex3, logFile);
-        assertTrue(state.getExeStack().isEmpty());
+        PrgState state = run(Examples.EX3, tempDir.resolve("log3.txt"));
         assertEquals(new IntValue(2), state.getOut().get(0));
     }
 
     @Test
     void example4FileOperationsPrint15And50() throws Exception {
         Path inputFile = tempDir.resolve("test.in");
-        Path logFile = tempDir.resolve("log4.txt");
         Files.write(inputFile, List.of("15", "50"));
 
         IStmt ex4 = new CompStmt(new VarDeclStmt("varf", new StringType()),
@@ -88,19 +68,66 @@ class ControllerTest {
                                                                 new CompStmt(new PrintStmt(new VarExp("varc")),
                                                                         new CloseRFileStmt(new VarExp("varf"))))))))));
 
-        PrgState state = run(ex4, logFile);
-        assertTrue(state.getExeStack().isEmpty());
+        PrgState state = run(ex4, tempDir.resolve("log4.txt"));
         assertEquals(new IntValue(15), state.getOut().get(0));
         assertEquals(new IntValue(50), state.getOut().get(1));
     }
 
     @Test
-    void oneStepOnEmptyStackThrows() throws Exception {
-        Path logFile = tempDir.resolve("empty_log.txt");
-        PrgState state = new PrgState(new MyStack<>(), new MyDictionary<>(), new MyList<>(), new MyDictionary<>(), new NopStmt());
-        state.getExeStack().pop();
-        Controller ctrl = new Controller(new Repository(state, logFile.toString()), false);
+    void example6HeapAllocation() throws Exception {
+        PrgState state = run(Examples.EX6, tempDir.resolve("log6.txt"));
 
+        assertEquals(new RefValue(1, new IntType()), state.getOut().get(0));
+        assertEquals(new RefValue(2, new RefType(new IntType())), state.getOut().get(1));
+        assertEquals(new IntValue(20), state.getHeap().get(1));
+        assertEquals(new RefValue(1, new IntType()), state.getHeap().get(2));
+    }
+
+    @Test
+    void example7ReadHeap() throws Exception {
+        PrgState state = run(Examples.EX7, tempDir.resolve("log7.txt"));
+
+        assertEquals(new IntValue(20), state.getOut().get(0));
+        assertEquals(new IntValue(25), state.getOut().get(1));
+    }
+
+    @Test
+    void example8WriteHeap() throws Exception {
+        PrgState state = run(Examples.EX8, tempDir.resolve("log8.txt"));
+
+        assertEquals(new IntValue(20), state.getOut().get(0));
+        assertEquals(new IntValue(35), state.getOut().get(1));
+        assertEquals(new IntValue(30), state.getHeap().get(1));
+    }
+
+    @Test
+    void example9SafeGarbageCollectorPrintsTwenty() throws Exception {
+        PrgState state = run(Examples.EX9, tempDir.resolve("log9.txt"));
+
+        assertEquals(1, state.getOut().size());
+        assertEquals(new IntValue(20), state.getOut().get(0));
+    }
+
+    @Test
+    void example10WhileLoopPrintsFourDownToZero() throws Exception {
+        PrgState state = run(Examples.EX10, tempDir.resolve("log10.txt"));
+
+        assertEquals(5, state.getOut().size());
+        assertEquals(new IntValue(4), state.getOut().get(0));
+        assertEquals(new IntValue(3), state.getOut().get(1));
+        assertEquals(new IntValue(2), state.getOut().get(2));
+        assertEquals(new IntValue(1), state.getOut().get(3));
+        assertEquals(new IntValue(0), state.getOut().get(4));
+    }
+
+    @Test
+    void oneStepOnEmptyStackThrows() {
+        PrgState state = PrgState.of(new NopStmt());
+        try {
+            state.getExeStack().pop();
+        } catch (MyException ignored) {}
+
+        Controller ctrl = new Controller(new Repository(state, tempDir.resolve("empty.txt").toString()), false);
         assertThrows(StatementException.class, () -> ctrl.oneStep(state));
     }
 }

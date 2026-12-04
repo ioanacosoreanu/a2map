@@ -15,8 +15,10 @@ public record WriteHeapStmt(String varName, IExp exp) implements IStmt {
 
         if (!symTable.isDefined(varName))
             throw new StatementException("wH: " + varName + " is not declared");
+        //  Verificăm dacă rezultatul este o referință (RefValue).
         if (!(symTable.lookup(varName) instanceof RefValue ref))
             throw new StatementException("wH: " + varName + " is not a reference");
+        //  Verificăm dacă adresa din referință există alocată în Heap.
         if (!heap.isDefined(ref.address()))
             throw new StatementException("wH: address " + ref.address() + " is not in the heap");
 
@@ -24,7 +26,7 @@ public record WriteHeapStmt(String varName, IExp exp) implements IStmt {
         if (!val.getType().equals(ref.locationType()))
             throw new StatementException("wH: " + exp + " has type " + val.getType()
                     + ", expected " + ref.locationType());
-
+        //actualizam val din heap la aceeasi adresa
         heap.update(ref.address(), val);
         return state;
     }

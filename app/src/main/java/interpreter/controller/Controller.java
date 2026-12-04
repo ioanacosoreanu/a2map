@@ -27,20 +27,24 @@ public class Controller {
 
     public void allStep() throws MyException {
         PrgState prg = repo.getCrtPrg();
-
-
-        repo.logPrgStateExec(prg);
         display(prg);
 
         while (!prg.getExeStack().isEmpty()) {
-            oneStep(prg);
-
-            // 2. scrie in fisier starea noua dupa fiecare pas executat
             repo.logPrgStateExec(prg);
-            display(prg); // afiseaza pe ecran
+            oneStep(prg);
+            repo.logPrgStateExec(prg);
+
+            prg.getHeap().setContent(
+                    GarbageCollector.safeGarbageCollector(
+                            GarbageCollector.getAddrFromSymTable(prg.getSymTable().toMap().values()),
+                            prg.getHeap().getContent()
+                    )
+            );
+
+            repo.logPrgStateExec(prg);
+            display(prg);
         }
     }
-
     private void display(PrgState prgState) {
         if (displayFlag) {
             System.out.println(prgState.toString());
